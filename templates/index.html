@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Style Transfer - 神经风格迁移</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="background-atmosphere"></div>
+    
+    <header class="header">
+        <div class="container">
+            <h1 class="title">Neural Style Transfer</h1>
+            <p class="subtitle">基于深度学习的艺术风格迁移系统，将您的照片转化为艺术作品</p>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <section class="workspace card animate-in">
+                <div class="upload-grid">
+                    <div class="upload-section">
+                        <h2 class="section-title">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                <circle cx="8.5" cy="8.5" r="1.5"/>
+                                <path d="M21 15l-5-5L5 21"/>
+                            </svg>
+                            内容图片
+                        </h2>
+                        <div class="upload-area" id="contentUploadArea">
+                            <input type="file" id="contentInput" accept=".jpg,.jpeg,.png" hidden>
+                            <div class="upload-placeholder">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                                <p class="upload-text">点击或拖拽上传内容图片</p>
+                                <p class="upload-hint">支持 JPG、PNG 格式</p>
+                            </div>
+                            <div class="preview-container hidden" id="contentPreviewContainer">
+                                <img id="contentPreview" alt="内容图预览">
+                                <button class="remove-btn" id="removeContentBtn" aria-label="移除内容图">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <line x1="18" y1="6" x2="6" y2="18"/>
+                                        <line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="file-info" id="contentFileInfo"></p>
+                    </div>
+
+                    <div class="upload-section">
+                        <h2 class="section-title">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                                <path d="M2 17l10 5 10-5"/>
+                                <path d="M2 12l10 5 10-5"/>
+                            </svg>
+                            风格图片
+                        </h2>
+                        <div class="upload-area" id="styleUploadArea">
+                            <input type="file" id="styleInput" accept=".jpg,.jpeg,.png" hidden>
+                            <div class="upload-placeholder">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                                <p class="upload-text">点击或拖拽上传风格图片</p>
+                                <p class="upload-hint">或从下方预设中选择</p>
+                            </div>
+                            <div class="preview-container hidden" id="stylePreviewContainer">
+                                <img id="stylePreview" alt="风格图预览">
+                                <button class="remove-btn" id="removeStyleBtn" aria-label="移除风格图">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <line x1="18" y1="6" x2="6" y2="18"/>
+                                        <line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="preset-gallery" id="presetGallery">
+                            <h3 class="preset-title">预设风格</h3>
+                            <div class="preset-grid" id="presetGrid">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="parameters-panel" id="parametersPanel">
+                    <div class="panel-header" id="panelHeader">
+                        <h2 class="panel-title">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+                            </svg>
+                            参数设置
+                        </h2>
+                        <button class="toggle-btn" id="togglePanel" aria-label="折叠/展开面板">
+                            <svg class="icon-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <polyline points="18 15 12 9 6 15"/>
+                            </svg>
+                            <svg class="icon-chevron-down hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="panel-content" id="panelContent">
+                        <div class="param-group">
+                            <div class="param-header">
+                                <label for="styleWeight">风格权重</label>
+                                <span class="param-value" id="styleWeightValue">100000</span>
+                            </div>
+                            <input type="range" id="styleWeight" min="10000" max="10000000" value="100000" step="10000" class="slider">
+                            <p class="param-description">控制风格化强度，值越高风格越明显（范围: 1e4 ~ 1e7）</p>
+                        </div>
+                        
+                        <div class="param-group">
+                            <div class="param-header">
+                                <label for="contentWeight">内容权重</label>
+                                <span class="param-value" id="contentWeightValue">1</span>
+                            </div>
+                            <input type="range" id="contentWeight" min="1" max="10" value="1" step="0.5" class="slider">
+                            <p class="param-description">控制内容保留程度，值越高原图细节保留越多（范围: 1 ~ 10）</p>
+                        </div>
+                        
+                        <div class="param-group">
+                            <div class="param-header">
+                                <label for="maxSize">图像尺寸</label>
+                                <span class="param-value" id="maxSizeValue">512px</span>
+                            </div>
+                            <select id="maxSize" class="select-input">
+                                <option value="256">256 px (快速)</option>
+                                <option value="512" selected>512 px (平衡)</option>
+                                <option value="768">768 px (高质量)</option>
+                            </select>
+                            <p class="param-description">图像最大边长，影响生成速度与质量</p>
+                        </div>
+                        
+                        <div class="param-group">
+                            <div class="param-header">
+                                <label for="iterations">迭代次数</label>
+                                <span class="param-value" id="iterationsValue">300</span>
+                            </div>
+                            <input type="range" id="iterations" min="100" max="500" value="300" step="50" class="slider">
+                            <p class="param-description">优化迭代次数，越多效果越好但耗时更长（范围: 100 ~ 500）</p>
+                        </div>
+                        
+                        <button class="reset-btn" id="resetParams">恢复默认参数</button>
+                    </div>
+                </div>
+
+                <div class="action-area">
+                    <button class="primary-btn" id="startTransfer" disabled>
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        开始迁移
+                    </button>
+                </div>
+
+                <div class="progress-section hidden" id="progressSection">
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <span class="progress-text" id="progressText">0%</span>
+                    </div>
+                    <p class="status-text" id="statusText">准备中...</p>
+                </div>
+            </section>
+
+            <section class="result-section hidden" id="resultSection">
+                <div class="result-card card animate-in">
+                    <h2 class="result-title">
+                        <svg class="icon success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        迁移完成！
+                    </h2>
+                    
+                    <div class="comparison-container">
+                        <div class="comparison-wrapper">
+                            <div class="comparison-slider" id="comparisonSlider">
+                                <img id="originalImage" class="comparison-image" alt="原始图片">
+                                <div class="comparison-overlay">
+                                    <img id="resultImage" class="comparison-image result-img" alt="风格化结果">
+                                </div>
+                                <div class="slider-handle" id="sliderHandle">
+                                    <div class="slider-line"></div>
+                                    <div class="slider-circle">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <polyline points="15 18 9 12 15 6"/>
+                                        </svg>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                            <polyline points="9 18 15 12 9 6"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="comparison-labels">
+                                <span>原始图片</span>
+                                <span>风格化结果</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-actions">
+                        <button class="secondary-btn download-btn" id="downloadBtn">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            下载图片
+                        </button>
+                        <button class="secondary-btn reset-btn" id="restartBtn">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <polyline points="1 4 1 10 7 10"/>
+                                <path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
+                            </svg>
+                            重新开始
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>基于 PyTorch + VGG-19 神经网络 · 深度学习风格迁移技术</p>
+            <p class="copyright">&copy; 2026 Neural Style Transfer System</p>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
